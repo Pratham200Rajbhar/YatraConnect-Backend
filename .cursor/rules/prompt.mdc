@@ -1,0 +1,60 @@
+---
+alwaysApply: true
+---
+Create a complete backend codebase for a MERN stack project called "YatraConnect" — an event and travel booking platform with multi-role support (Customer, Organizer/Partner, Admin). The backend should be implemented using Node.js, Express.js, and MongoDB.
+
+**Requirements (AI module skipped):**
+
+1. **User Authentication:**
+   - JWT-based authentication for customers, organizers, and admins
+   - User registration, login, password reset
+
+2. **Roles and Permissions:**
+   - Role-based access control: customer, organizer/partner, admin
+   - Middleware to protect routes by role
+
+3. **Customer Features:**
+   - Search hotels, transportation, and events (CRUD for their own bookings)
+   - View and book services/events
+   - Feedback/review system for bookings and events
+
+4. **Organizer/Partner Features:**
+   - Register and apply for verification
+   - CRUD for managing their own listings: hotels, transport, events
+   - View analytics: attendance, reviews, revenue
+   - Manage bookings for their listed services/events
+
+5. **Admin Features:**
+   - Approve/reject organizers and listings
+   - Moderate all listings, users, reviews
+   - Handle disputes
+   - Access reporting endpoints (total bookings, revenue, most popular events, etc.)
+
+6. **Notifications:**
+   - Endpoint for sending notifications/updates (Socket.IO support for real-time updates)
+   - Email notification integration for bookings and status updates
+
+7. **Payments:**
+   - Integrate a payment gateway (Stripe or Razorpay) for booking transactions
+   - Endpoints for creating and verifying payment transactions
+
+8. **Database Models:**
+   - User (role, personal info, bookings, reviews)
+   - Listing (hotel, transport, event details, organizer/partner info, status)
+   - Booking (customer, service, dates, payment info, status)
+   - Review (user, target [event/hotel/etc], rating, comments)
+   - Notification
+   - Admin Reports
+
+9. **General:**
+    - Use RESTful API design principles
+    - Error handling and validation for all endpoints
+    - Docker setup for dev and deployment
+    - Include README with instructions for setup and running
+
+**Bonus (optional):**
+- Swagger/OpenAPI documentation for backend endpoints
+- Basic seed scripts for demo data
+
+Deliverables: Express.js server code (Node.js), Mongoose models, route controllers, and a modular folder structure.
+
