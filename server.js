@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const compression = require('compression');
 const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
+const path = require('path');
 const { createServer } = require('http');
 const { Server } = require('socket.io');
 require('dotenv').config();
@@ -72,6 +73,19 @@ app.get('/health', (req, res) => {
     timestamp: new Date().toISOString()
   });
 });
+
+// Serve API documentation
+app.get('/docs', (req, res) => {
+  res.sendFile(path.join(__dirname, 'docs', 'index.html'));
+});
+
+// Serve API tester
+app.get('/docs/tester', (req, res) => {
+  res.sendFile(path.join(__dirname, 'docs', 'api-tester.html'));
+});
+
+// Serve static files from docs directory
+app.use('/docs', express.static(path.join(__dirname, 'docs')));
 
 // API routes
 app.use('/api/auth', authRoutes);

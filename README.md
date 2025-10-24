@@ -52,14 +52,14 @@ A comprehensive MERN stack backend for YatraConnect - an event and travel bookin
 - **Payments**: Stripe & Razorpay
 - **Validation**: Express-validator
 - **Security**: Helmet, CORS, Rate limiting
-- **Containerization**: Docker & Docker Compose
+- **Process Management**: PM2 (recommended for production)
 
 ## 📋 Prerequisites
 
 - Node.js (v16 or higher)
 - MongoDB (v6.0 or higher)
 - Redis (optional, for caching)
-- Docker & Docker Compose (optional)
+- PM2 (for production process management)
 
 ## 🚀 Quick Start
 
@@ -137,27 +137,18 @@ npm start
 npm run seed
 ```
 
-## 🐳 Docker Setup
+### 6. View API Documentation
 
-### Development with Docker
+Once your server is running, open your browser and go to:
+- **API Documentation**: `http://localhost:5000/docs`
+- **API Tester**: `http://localhost:5000/docs/tester`
 
-```bash
-# Start development environment
-docker-compose -f docker-compose.dev.yml up --build
+## 🚀 Quick Setup
 
-# Stop development environment
-docker-compose -f docker-compose.dev.yml down
-```
-
-### Production with Docker
-
-```bash
-# Start production environment
-docker-compose up --build
-
-# Stop production environment
-docker-compose down
-```
+### Prerequisites
+- Node.js (v16 or higher)
+- MongoDB (v6.0 or higher)
+- Redis (optional, for caching)
 
 ## 📚 API Documentation
 
@@ -347,20 +338,7 @@ Ensure all environment variables are properly configured for production:
 - Set up Cloudinary for image storage
 - Configure CORS for production domains
 
-### Docker Deployment
-
-```bash
-# Build and start production containers
-docker-compose up --build -d
-
-# View logs
-docker-compose logs -f
-
-# Stop containers
-docker-compose down
-```
-
-### Manual Deployment
+### Deployment
 
 1. Install dependencies: `npm ci --only=production`
 2. Set environment variables

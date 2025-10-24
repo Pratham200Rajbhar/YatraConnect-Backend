@@ -108,11 +108,14 @@ const getBooking = asyncHandler(async (req, res) => {
 // @route   POST /api/bookings
 // @access  Private/Customer
 const createBooking = asyncHandler(async (req, res) => {
-  const { listingId, startDate, endDate, quantity, guests, specialRequests } = req.body;
+  const { listing, listingId, startDate, endDate, quantity, guests, specialRequests } = req.body;
+  
+  // Use listing or listingId (for backward compatibility)
+  const targetListingId = listing || listingId;
 
   // Get listing details
-  const listing = await Listing.findById(listingId);
-  if (!listing) {
+  const listingData = await Listing.findById(targetListingId);
+  if (!listingData) {
     return res.status(404).json({
       success: false,
       message: 'Listing not found'
@@ -120,7 +123,7 @@ const createBooking = asyncHandler(async (req, res) => {
   }
 
   // Check if listing is available
-  if (listing.status !== 'approved' || !listing.isActive) {
+  if (listingData.status !== 'approved' || !listingData.isActive) {
     return res.status(400).json({
       success: false,
       message: 'Listing is not available for booking'
@@ -128,7 +131,7 @@ const createBooking = asyncHandler(async (req, res) => {
   }
 
   // Check availability
-  const isAvailable = listing.checkAvailability(new Date(startDate), new Date(endDate), quantity);
+  const isAvailable = listingData.checkAvailability(new Date(startDate), new Date(endDate), quantity);
   if (!isAvailable) {
     return res.status(400).json({
       success: false,
@@ -138,10 +141,10 @@ const createBooking = asyncHandler(async (req, res) => {
 
   // Calculate pricing
   const duration = Math.ceil((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24));
-  let basePrice = listing.pricing.basePrice;
+  let basePrice = listingData.pricing.basePrice;
 
   // Adjust price based on pricing type
-  switch (listing.pricing.pricingType) {
+  switch (listingData.pricing.pricingType) {
     case 'per_night':
       basePrice = basePrice * duration;
       break;
@@ -161,8 +164,8 @@ const createBooking = asyncHandler(async (req, res) => {
 
   // Calculate additional fees
   let additionalFees = 0;
-  if (listing.pricing.additionalFees) {
-    listing.pricing.additionalFees.forEach(fee => {
+  if (listingData.pricing.additionalFees) {
+    listingData.pricing.additionalFees.forEach(fee => {
       if (fee.type === 'fixed') {
         additionalFees += fee.amount;
       } else if (fee.type === 'percentage') {
@@ -177,11 +180,16 @@ const createBooking = asyncHandler(async (req, res) => {
 
   const totalAmount = basePrice + additionalFees + taxAmount;
 
+  // Generate booking ID
+  const bookingCount = await Booking.countDocuments();
+  const bookingId = `YC${String(bookingCount + 1).padStart(6, '0')}`;
+
   // Create booking
   const bookingData = {
+    bookingId: bookingId,
     customer: req.user.id,
-    listing: listingId,
-    organizer: listing.organizer,
+    listing: targetListingId,
+    organizer: listingData.organizer,
     bookingDetails: {
       startDate: new Date(startDate),
       endDate: new Date(endDate),
@@ -191,16 +199,16 @@ const createBooking = asyncHandler(async (req, res) => {
     },
     pricing: {
       basePrice,
-      additionalFees: listing.pricing.additionalFees || [],
+      additionalFees: listingData.pricing.additionalFees || [],
       taxes: {
         amount: taxAmount,
         rate: taxRate
       },
       totalAmount,
-      currency: listing.pricing.currency
+      currency: listingData.pricing.currency
     },
     payment: {
-      method: 'pending',
+      method: 'stripe', // Default to stripe, can be updated later
       status: 'pending'
     },
     status: 'pending'
@@ -217,14 +225,14 @@ const createBooking = asyncHandler(async (req, res) => {
 
   // Create notification for organizer
   await Notification.create({
-    recipient: listing.organizer,
+    recipient: listingData.organizer,
     sender: req.user.id,
     type: 'booking_confirmed',
     title: 'New Booking Received',
-    message: `You have received a new booking for ${listing.title}`,
+    message: `You have received a new booking for ${listingData.title}`,
     data: {
-      bookingId: booking.bookingId,
-      listingId: listingId
+      bookingId: bookingId,
+      listingId: targetListingId
     }
   });
 
@@ -257,12 +265,16 @@ const updateBooking = asyncHandler(async (req, res) => {
   }
 
   // Update allowed fields
-  const allowedUpdates = ['specialRequests', 'notes'];
+  const allowedUpdates = ['specialRequests', 'notes', 'guests'];
   const updates = {};
 
   allowedUpdates.forEach(field => {
     if (req.body[field] !== undefined) {
-      updates[`bookingDetails.${field}`] = req.body[field];
+      if (field === 'guests') {
+        updates[`bookingDetails.${field}`] = req.body[field];
+      } else {
+        updates[`bookingDetails.${field}`] = req.body[field];
+      }
     }
   });
 

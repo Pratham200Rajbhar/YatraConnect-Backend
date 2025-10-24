@@ -1,0 +1,13 @@
+{
+  "name": "yatraconnect-api-docs",
+  "version": "1.0.0",
+  "description": "Interactive API Documentation for YatraConnect",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["api", "documentation", "yatraconnect", "travel", "booking"],
+  "author": "YatraConnect Team",
+  "license": "MIT"
+}

@@ -4,7 +4,8 @@ const bookingSchema = new mongoose.Schema({
   bookingId: {
     type: String,
     unique: true,
-    required: true
+    sparse: true,
+    default: null
   },
   customer: {
     type: mongoose.Schema.Types.ObjectId,

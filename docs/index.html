@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YatraConnect API Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .nav {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+        }
+
+        .nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: #667eea;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .nav a:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .section {
+            background: white;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: #667eea;
+            color: white;
+            padding: 1rem 1.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .endpoint {
+            border-bottom: 1px solid #eee;
+            padding: 1.5rem;
+        }
+
+        .endpoint:last-child {
+            border-bottom: none;
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .method {
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .method.get { background: #28a745; color: white; }
+        .method.post { background: #007bff; color: white; }
+        .method.put { background: #ffc107; color: black; }
+        .method.delete { background: #dc3545; color: white; }
+
+        .endpoint-path {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .endpoint-description {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .endpoint-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .detail-section {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 5px;
+        }
+
+        .detail-section h4 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .detail-section ul {
+            list-style: none;
+        }
+
+        .detail-section li {
+            padding: 0.2rem 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .access-badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 0.5rem;
+        }
+
+        .access.public { background: #28a745; color: white; }
+        .access.private { background: #6c757d; color: white; }
+        .access.admin { background: #dc3545; color: white; }
+        .access.organizer { background: #fd7e14; color: white; }
+        .access.customer { background: #20c997; color: white; }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .response-example {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .response-example h4 {
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-code {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .status.200 { background: #28a745; color: white; }
+        .status.201 { background: #28a745; color: white; }
+        .status.400 { background: #ffc107; color: black; }
+        .status.401 { background: #dc3545; color: white; }
+        .status.403 { background: #dc3545; color: white; }
+        .status.404 { background: #dc3545; color: white; }
+        .status.500 { background: #6c757d; color: white; }
+
+        .toc {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .toc h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .toc ul {
+            list-style: none;
+        }
+
+        .toc li {
+            margin: 0.5rem 0;
+        }
+
+        .toc a {
+            text-decoration: none;
+            color: #333;
+            padding: 0.3rem 0;
+            display: block;
+            border-left: 3px solid transparent;
+            padding-left: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .toc a:hover {
+            border-left-color: #667eea;
+            color: #667eea;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .endpoint-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav ul {
+                flex-direction: column;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 YatraConnect API</h1>
+            <p>Complete API Documentation for Event and Travel Booking Platform</p>
+        </div>
+
+        <div class="nav">
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#authentication">Authentication</a></li>
+                <li><a href="#users">Users</a></li>
+                <li><a href="#listings">Listings</a></li>
+                <li><a href="#bookings">Bookings</a></li>
+                <li><a href="#reviews">Reviews</a></li>
+                <li><a href="#payments">Payments</a></li>
+                <li><a href="#notifications">Notifications</a></li>
+                <li><a href="#admin">Admin</a></li>
+                <li><a href="/docs/tester" target="_blank">🧪 API Tester</a></li>
+            </ul>
+        </div>
+
+        <div class="toc">
+            <h3>📋 Table of Contents</h3>
+            <ul>
+                <li><a href="#overview">API Overview</a></li>
+                <li><a href="#authentication">Authentication Endpoints</a></li>
+                <li><a href="#users">User Management</a></li>
+                <li><a href="#listings">Listing Management</a></li>
+                <li><a href="#bookings">Booking Management</a></li>
+                <li><a href="#reviews">Review System</a></li>
+                <li><a href="#payments">Payment Integration</a></li>
+                <li><a href="#notifications">Notification System</a></li>
+                <li><a href="#admin">Admin Panel</a></li>
+                <li><a href="#examples">Usage Examples</a></li>
+            </ul>
+        </div>
+
+        <div class="section" id="overview">
+            <div class="section-header">📖 API Overview</div>
+            <div style="padding: 1.5rem;">
+                <p>YatraConnect API is a comprehensive REST API for managing events and travel bookings with multi-role support.</p>
+                
+                <h4>Base URL</h4>
+                <div class="code-block">http://localhost:5000/api</div>
+
+                <h4>Authentication</h4>
+                <p>Most endpoints require JWT authentication. Include the token in the Authorization header:</p>
+                <div class="code-block">Authorization: Bearer &lt;your-jwt-token&gt;</div>
+
+                <h4>Response Format</h4>
+                <p>All responses follow a consistent format:</p>
+                <div class="code-block">{
+  "success": true,
+  "message": "Operation successful",
+  "data": { ... }
+}</div>
+
+                <h4>Error Format</h4>
+                <div class="code-block">{
+  "success": false,
+  "message": "Error description",
+  "errors": [ ... ] // for validation errors
+}</div>
+            </div>
+        </div>
+
+        <div class="section" id="authentication">
+            <div class="section-header">🔐 Authentication Endpoints</div>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/auth/register</span>
+                    <span class="access-badge access public">Public</span>
+                </div>
+                <div class="endpoint-description">Register a new user account</div>
+                <div class="endpoint-details">
+                    <div class="detail-section">
+                        <h4>Request Body</h4>
+                        <ul>
+                            <li>firstName: string (required)</li>
+                            <li>lastName: string (required)</li>
+                            <li>email: string (required)</li>
+                            <li>password: string (required, min 6 chars)</li>
+                            <li>phone: string (required)</li>
+                            <li>role: string (customer/organizer)</li>
+                        </ul>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Response</h4>
+                        <span class="status-code status 201">201</span> User created successfully
+                    </div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/auth/login</span>
+                    <span class="access-badge access public">Public</span>
+                </div>
+                <div class="endpoint-description">Authenticate user and get JWT token</div>
+                <div class="endpoint-details">
+                    <div class="detail-section">
+                        <h4>Request Body</h4>
+                        <ul>
+                            <li>email: string (required)</li>
+                            <li>password: string (required)</li>
+                        </ul>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Response</h4>
+                        <span class="status-code status 200">200</span> Login successful with JWT token
+                    </div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/auth/me</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Get current user profile</div>
+                <div class="endpoint-details">
+                    <div class="detail-section">
+                        <h4>Headers</h4>
+                        <ul>
+                            <li>Authorization: Bearer &lt;token&gt;</li>
+                        </ul>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Response</h4>
+                        <span class="status-code status 200">200</span> User profile data
+                    </div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/auth/forgot-password</span>
+                    <span class="access-badge access public">Public</span>
+                </div>
+                <div class="endpoint-description">Request password reset email</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/auth/reset-password/:token</span>
+                    <span class="access-badge access public">Public</span>
+                </div>
+                <div class="endpoint-description">Reset password using token from email</div>
+            </div>
+        </div>
+
+        <div class="section" id="users">
+            <div class="section-header">👥 User Management</div>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/users</span>
+                    <span class="access-badge access admin">Admin</span>
+                </div>
+                <div class="endpoint-description">Get all users (admin only)</div>
+                <div class="endpoint-details">
+                    <div class="detail-section">
+                        <h4>Query Parameters</h4>
+                        <ul>
+                            <li>page: number (default: 1)</li>
+                            <li>limit: number (default: 10)</li>
+                            <li>role: string (customer/organizer/admin)</li>
+                            <li>verificationStatus: string</li>
+                        </ul>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Response</h4>
+                        <span class="status-code status 200">200</span> Paginated user list
+                    </div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/users/:id</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Get user by ID</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method put">PUT</span>
+                    <span class="endpoint-path">/api/users/:id</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Update user profile</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/users/stats</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Get user statistics</div>
+            </div>
+        </div>
+
+        <div class="section" id="listings">
+            <div class="section-header">🏨 Listing Management</div>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/listings/search</span>
+                    <span class="access-badge access public">Public</span>
+                </div>
+                <div class="endpoint-description">Search listings with filters</div>
+                <div class="endpoint-details">
+                    <div class="detail-section">
+                        <h4>Query Parameters</h4>
+                        <ul>
+                            <li>q: string (search query)</li>
+                            <li>type: string (hotel/transport/event)</li>
+                            <li>city: string</li>
+                            <li>minPrice: number</li>
+                            <li>maxPrice: number</li>
+                            <li>sort: string (price_low/price_high/rating)</li>
+                        </ul>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Response</h4>
+                        <span class="status-code status 200">200</span> Filtered listings
+                    </div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/listings/featured</span>
+                    <span class="access-badge access public">Public</span>
+                </div>
+                <div class="endpoint-description">Get featured listings</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/listings/:id</span>
+                    <span class="access-badge access public">Public</span>
+                </div>
+                <div class="endpoint-description">Get listing details by ID</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/listings</span>
+                    <span class="access-badge access organizer">Organizer</span>
+                </div>
+                <div class="endpoint-description">Create new listing</div>
+                <div class="endpoint-details">
+                    <div class="detail-section">
+                        <h4>Request Body</h4>
+                        <ul>
+                            <li>title: string (required)</li>
+                            <li>description: string (required)</li>
+                            <li>type: string (hotel/transport/event)</li>
+                            <li>category: string (required)</li>
+                            <li>location: object (required)</li>
+                            <li>pricing: object (required)</li>
+                            <li>capacity: object (required)</li>
+                        </ul>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Response</h4>
+                        <span class="status-code status 201">201</span> Listing created
+                    </div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method put">PUT</span>
+                    <span class="endpoint-path">/api/listings/:id</span>
+                    <span class="access-badge access organizer">Organizer</span>
+                </div>
+                <div class="endpoint-description">Update listing</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method delete">DELETE</span>
+                    <span class="endpoint-path">/api/listings/:id</span>
+                    <span class="access-badge access organizer">Organizer</span>
+                </div>
+                <div class="endpoint-description">Delete listing</div>
+            </div>
+        </div>
+
+        <div class="section" id="bookings">
+            <div class="section-header">📅 Booking Management</div>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/bookings</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Get user's bookings</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/bookings</span>
+                    <span class="access-badge access customer">Customer</span>
+                </div>
+                <div class="endpoint-description">Create new booking</div>
+                <div class="endpoint-details">
+                    <div class="detail-section">
+                        <h4>Request Body</h4>
+                        <ul>
+                            <li>listingId: string (required)</li>
+                            <li>startDate: string (required)</li>
+                            <li>endDate: string (required)</li>
+                            <li>quantity: number (required)</li>
+                            <li>guests: array (optional)</li>
+                            <li>specialRequests: string (optional)</li>
+                        </ul>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Response</h4>
+                        <span class="status-code status 201">201</span> Booking created
+                    </div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/bookings/:id</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Get booking details</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method put">PUT</span>
+                    <span class="endpoint-path">/api/bookings/:id/cancel</span>
+                    <span class="access-badge access customer">Customer</span>
+                </div>
+                <div class="endpoint-description">Cancel booking</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method put">PUT</span>
+                    <span class="endpoint-path">/api/bookings/:id/confirm</span>
+                    <span class="access-badge access organizer">Organizer</span>
+                </div>
+                <div class="endpoint-description">Confirm booking</div>
+            </div>
+        </div>
+
+        <div class="section" id="reviews">
+            <div class="section-header">⭐ Review System</div>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/reviews/listing/:listingId</span>
+                    <span class="access-badge access public">Public</span>
+                </div>
+                <div class="endpoint-description">Get reviews for a listing</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/reviews</span>
+                    <span class="access-badge access customer">Customer</span>
+                </div>
+                <div class="endpoint-description">Create new review</div>
+                <div class="endpoint-details">
+                    <div class="detail-section">
+                        <h4>Request Body</h4>
+                        <ul>
+                            <li>bookingId: string (required)</li>
+                            <li>rating: object (required)</li>
+                            <li>title: string (required)</li>
+                            <li>comment: string (required)</li>
+                            <li>images: array (optional)</li>
+                        </ul>
+                    </div>
+                    <div class="detail-section">
+                        <h4>Response</h4>
+                        <span class="status-code status 201">201</span> Review created
+                    </div>
+                </div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/reviews/:id/helpful</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Mark review as helpful</div>
+            </div>
+        </div>
+
+        <div class="section" id="payments">
+            <div class="section-header">💳 Payment Integration</div>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/payments/create-intent</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Create Stripe payment intent</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/payments/confirm</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Confirm Stripe payment</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/payments/razorpay/create-order</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Create Razorpay order</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-path">/api/payments/razorpay/verify</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Verify Razorpay payment</div>
+            </div>
+        </div>
+
+        <div class="section" id="notifications">
+            <div class="section-header">🔔 Notification System</div>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/notifications</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Get user notifications</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/notifications/unread-count</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Get unread notification count</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method put">PUT</span>
+                    <span class="endpoint-path">/api/notifications/mark-all-read</span>
+                    <span class="access-badge access private">Private</span>
+                </div>
+                <div class="endpoint-description">Mark all notifications as read</div>
+            </div>
+        </div>
+
+        <div class="section" id="admin">
+            <div class="section-header">👨‍💼 Admin Panel</div>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/admin/dashboard</span>
+                    <span class="access-badge access admin">Admin</span>
+                </div>
+                <div class="endpoint-description">Get dashboard statistics</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method put">PUT</span>
+                    <span class="endpoint-path">/api/admin/listings/:id/approve</span>
+                    <span class="access-badge access admin">Admin</span>
+                </div>
+                <div class="endpoint-description">Approve listing</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method put">PUT</span>
+                    <span class="endpoint-path">/api/admin/listings/:id/reject</span>
+                    <span class="access-badge access admin">Admin</span>
+                </div>
+                <div class="endpoint-description">Reject listing</div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-path">/api/admin/reports</span>
+                    <span class="access-badge access admin">Admin</span>
+                </div>
+                <div class="endpoint-description">Get system reports</div>
+            </div>
+        </div>
+
+        <div class="section" id="examples">
+            <div class="section-header">💡 Usage Examples</div>
+            <div style="padding: 1.5rem;">
+                <h4>1. User Registration</h4>
+                <div class="code-block">POST /api/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john@example.com",
+  "password": "password123",
+  "phone": "+1234567890",
+  "role": "customer"
+}</div>
+
+                <h4>2. User Login</h4>
+                <div class="code-block">POST /api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "password123"
+}</div>
+
+                <h4>3. Create Listing (Organizer)</h4>
+                <div class="code-block">POST /api/listings
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "title": "Luxury Beach Resort",
+  "description": "Amazing beachfront resort",
+  "type": "hotel",
+  "category": "Luxury Resort",
+  "location": {
+    "address": "Beach Road, Goa",
+    "city": "Goa",
+    "state": "Goa",
+    "country": "India"
+  },
+  "pricing": {
+    "basePrice": 15000,
+    "currency": "INR",
+    "pricingType": "per_night"
+  },
+  "capacity": {
+    "min": 1,
+    "max": 4
+  }
+}</div>
+
+                <h4>4. Create Booking (Customer)</h4>
+                <div class="code-block">POST /api/bookings
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "listingId": "64a1b2c3d4e5f6789012345",
+  "startDate": "2024-02-15",
+  "endDate": "2024-02-17",
+  "quantity": 2,
+  "guests": [
+    {
+      "name": "John Doe",
+      "age": 30,
+      "email": "john@example.com"
+    }
+  ]
+}</div>
+
+                <h4>5. Create Review (Customer)</h4>
+                <div class="code-block">POST /api/reviews
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "bookingId": "64a1b2c3d4e5f6789012346",
+  "rating": {
+    "overall": 5,
+    "cleanliness": 5,
+    "location": 5,
+    "service": 4,
+    "value": 4
+  },
+  "title": "Amazing experience!",
+  "comment": "The resort was absolutely beautiful with excellent service."
+}</div>
+            </div>
+        </div>
+
+        <div class="section" id="tester">
+            <div class="section-header">🧪 API Testing</div>
+            <div style="padding: 1.5rem;">
+                <p>Test the API endpoints directly from your browser using our interactive API tester:</p>
+                
+                <div style="text-align: center; margin: 2rem 0;">
+                    <a href="/docs/tester" target="_blank" style="display: inline-block; background: #667eea; color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                        🚀 Open API Tester
+                    </a>
+                </div>
+
+                <h4>Features:</h4>
+                <ul>
+                    <li>✅ Test any API endpoint with custom requests</li>
+                    <li>✅ Quick login with test credentials</li>
+                    <li>✅ Automatic JWT token management</li>
+                    <li>✅ Real-time response viewing</li>
+                    <li>✅ Pre-configured test scenarios</li>
+                </ul>
+
+                <h4>Test Credentials:</h4>
+                <div class="code-block">Admin: admin@yatraconnect.com / admin123
+Customer: john@example.com / password123
+Organizer: raj@hotel.com / password123</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>📚 YatraConnect API Documentation v1.0.0</p>
+            <p>Built with ❤️ for the YatraConnect platform</p>
+        </div>
+    </div>
+
+    <script>
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Highlight current section in navigation
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.nav a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

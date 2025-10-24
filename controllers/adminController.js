@@ -4,7 +4,7 @@ const Booking = require('../models/Booking');
 const Review = require('../models/Review');
 const Notification = require('../models/Notification');
 const { asyncHandler } = require('../utils/asyncHandler');
-const { sendSystemAnnouncement } = require('../utils/socketHandler');
+// Socket.IO functionality will be added later when needed
 
 // @desc    Get dashboard statistics
 // @route   GET /api/admin/dashboard
@@ -764,6 +764,8 @@ const sendSystemAnnouncement = asyncHandler(async (req, res) => {
     message,
     priority
   });
+
+  // TODO: Add Socket.IO real-time announcement functionality
 
   res.status(200).json({
     success: true,

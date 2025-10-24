@@ -243,6 +243,9 @@ listingSchema.index({
 
 // Virtual for primary image
 listingSchema.virtual('primaryImage').get(function() {
+  if (!this.images || !Array.isArray(this.images)) {
+    return '';
+  }
   const primary = this.images.find(img => img.isPrimary);
   return primary ? primary.url : (this.images.length > 0 ? this.images[0].url : '');
 });
